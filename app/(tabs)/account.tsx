@@ -1,15 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import React from "react";
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { BRAND, SHOP_DOMAIN, TRACK_URL, WHATSAPP_NUMBER } from "../../src/config";
+import { BRAND, PAGES, TRACK_URL, WHATSAPP_NUMBER } from "../../src/config";
+import { Footer, openPage } from "../../src/footer";
 import { useLang, useT } from "../../src/i18n";
 import { registerForPush } from "../../src/push";
 
 type Row = { icon: React.ComponentProps<typeof Ionicons>["name"]; title: string; sub?: string; onPress: () => void };
 
-const web = (path: string) => WebBrowser.openBrowserAsync(`https://${SHOP_DOMAIN}${path}`);
 const wa = (msg: string) => Linking.openURL(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
 
 export default function Account() {
@@ -20,12 +19,13 @@ export default function Account() {
     {
       icon: "cube-outline",
       title: t("track_order"),
-      sub: t("track_sub"),
-      // TRACK_URL set ho to in-app tracking, warna WhatsApp
-      onPress: () => (TRACK_URL ? router.push("/track") : wa("Assalam o Alaikum, I want to track my order. Order number: #")),
+      sub: t("track_sub2"),
+      // TRACK_URL set ho to native tracking, warna website ka tracking page app ke andar
+      onPress: () => (TRACK_URL ? router.push("/track") : openPage(PAGES.track, t("track_order"))),
     },
-    { icon: "receipt-outline", title: t("my_orders"), sub: t("my_orders_sub"), onPress: () => web("/account") },
-    { icon: "swap-horizontal-outline", title: t("return_ex"), sub: t("return_sub"), onPress: () => wa("Assalam o Alaikum, I want to return/exchange an item. Order number: #") },
+    { icon: "receipt-outline", title: t("my_orders"), sub: t("my_orders_sub2"), onPress: () => openPage(PAGES.orders, t("my_orders")) },
+    { icon: "swap-horizontal-outline", title: t("return_ex"), sub: t("return_sub"), onPress: () => openPage(PAGES.returns, t("return_ex")) },
+    { icon: "resize-outline", title: t("size_chart"), onPress: () => openPage(PAGES.size, t("size_chart")) },
     { icon: "logo-whatsapp", title: t("wa_support"), onPress: () => wa("Assalam o Alaikum, I need help.") },
     {
       icon: "notifications-outline",
@@ -37,13 +37,12 @@ export default function Account() {
       },
     },
     { icon: "language-outline", title: t("language"), onPress: toggle },
-    { icon: "document-text-outline", title: t("refund"), onPress: () => web("/policies/refund-policy") },
-    { icon: "shield-checkmark-outline", title: t("privacy"), onPress: () => web("/policies/privacy-policy") },
-    { icon: "reader-outline", title: t("terms"), onPress: () => web("/policies/terms-of-service") },
   ];
 
+
   return (
-    <ScrollView contentContainerStyle={{ padding: 14, gap: 10 }}>
+    <ScrollView>
+      <View style={{ padding: 14, gap: 10 }}>
       <View style={s.banner}>
         {["pol_delivery", "pol_return", "pol_size"].map((k) => (
           <Text key={k} style={{ color: "#fff", fontSize: 13 }}>✓ {t(k)}</Text>
@@ -59,12 +58,14 @@ export default function Account() {
           <Ionicons name="chevron-forward" size={18} color="#AAA" />
         </Pressable>
       ))}
-      <Text style={{ textAlign: "center", color: BRAND.muted, fontSize: 12, marginTop: 10 }}>Soliches • v1.1.0</Text>
+      <Text style={{ textAlign: "center", color: BRAND.muted, fontSize: 12, marginTop: 10 }}>Soliches • v1.2.0</Text>
+      </View>
+      <Footer />
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  banner: { backgroundColor: BRAND.primary, borderRadius: 12, padding: 14, gap: 4 },
-  row: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: BRAND.card, borderRadius: 12, padding: 14 },
+  banner: { backgroundColor: BRAND.primary, borderRadius: 6, padding: 14, gap: 4 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: BRAND.card, borderRadius: 6, padding: 14 },
 });

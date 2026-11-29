@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Dimensions, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CollectionInfo, MenuGroup, Product, getCollectionInfos, getCollectionProducts, getMenu, getProducts, img } from "../../src/api";
 import { BRAND } from "../../src/config";
+import { Footer } from "../../src/footer";
 import { useT } from "../../src/i18n";
 import { useStore } from "../../src/store";
 import { ErrorView, Loading, ProductCard, ProductRail, SectionHeader } from "../../src/ui";
@@ -175,11 +176,7 @@ export default function Home() {
       <ProductRail title={t("new_in")} items={fresh} />
       <ProductRail title={t("recently_viewed")} items={recent} />
 
-      <View style={s.trust}>
-        {[t("pol_delivery"), t("pol_return"), t("cod")].map((x) => (
-          <Text key={x} style={s.trustText}>{x}</Text>
-        ))}
-      </View>
+      <Footer />
     </ScrollView>
   );
 }

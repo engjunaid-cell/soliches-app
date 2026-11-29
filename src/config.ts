@@ -36,3 +36,25 @@ export const POLICY = [
   "15 din easy return / exchange",
   "Har product page par size guide",
 ];
+
+// Website ka logo (theme header wala). Shopify brand settings mein logo ho to woh pehle istemal hota hai.
+export const LOGO_URL = "https://cdn.shopify.com/s/files/1/0649/3723/0486/files/logomob.png?v=1725018513";
+
+export const SOCIAL = [
+  { icon: "logo-facebook", url: "https://www.facebook.com/soliches" },
+  { icon: "logo-instagram", url: "https://www.instagram.com/soliches" },
+  { icon: "logo-tiktok", url: "https://www.tiktok.com/@soliches" },
+  { icon: "logo-youtube", url: "https://www.youtube.com/@soliches" },
+  { icon: "logo-snapchat", url: "https://www.snapchat.com/@soliches" },
+] as const;
+
+// Website ke pages jo app ke andar khulte hain
+export const PAGES = {
+  track: "/pages/tracking-complain",
+  orders: "/account",
+  size: "/pages/size-chart",
+  contact: "/pages/contact",
+  returns: "/pages/refund-and-returns-policy",
+  privacy: "/policies/privacy-policy",
+  terms: "/policies/terms-of-service",
+};

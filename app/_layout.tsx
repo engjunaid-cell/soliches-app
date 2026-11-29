@@ -51,6 +51,7 @@ function Shell() {
           <Stack.Screen name="collection/[handle]" options={{ title: "" }} />
           <Stack.Screen name="track" options={{ title: t("trk_title") }} />
           <Stack.Screen name="search" options={{ title: t("tab_search") }} />
+          <Stack.Screen name="web" options={{ title: "" }} />
         </Stack>
       </CartProvider>
       </StoreProvider>

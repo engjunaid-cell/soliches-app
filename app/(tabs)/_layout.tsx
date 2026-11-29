@@ -5,7 +5,7 @@ import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { img } from "../../src/api";
 import { useCart } from "../../src/cart";
-import { BRAND } from "../../src/config";
+import { BRAND, LOGO_URL } from "../../src/config";
 import { useT } from "../../src/i18n";
 import { useStore } from "../../src/store";
 
@@ -16,8 +16,9 @@ const icon = (name: IconName, active: IconName) => ({ color, size, focused }: { 
 
 function Logo() {
   const { brand } = useStore();
-  if (brand?.logo) return <Image source={{ uri: img(brand.logo, 400) }} style={{ width: 150, height: 34 }} contentFit="contain" />;
-  return <Text style={{ fontSize: 20, fontWeight: "800", letterSpacing: 5 }}>SOLICHES</Text>;
+  const [failed, setFailed] = React.useState(false);
+  if (failed) return <Text style={{ fontSize: 20, fontWeight: "800", letterSpacing: 5 }}>SOLICHES</Text>;
+  return <Image source={{ uri: img(brand?.logo || LOGO_URL, 500) }} style={{ width: 140, height: 40 }} contentFit="contain" onError={() => setFailed(true)} />;
 }
 
 const SearchBtn = () => (
