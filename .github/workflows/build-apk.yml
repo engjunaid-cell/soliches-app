@@ -24,18 +24,8 @@ jobs:
         continue-on-error: true
         run: |
           curl -fsSL "https://cdn.shopify.com/s/files/1/0649/3723/0486/files/logofb.png?v=1725022752" -o /tmp/logo.png
-          ALPHA=$(convert /tmp/logo.png -format '%[fx:p{4,4}.a<0.5?0:1]' info:)
-          if [ "$ALPHA" = "1" ]; then BG=$(convert /tmp/logo.png -alpha off -format '%[hex:p{4,4}]' info: | cut -c1-6); else BG=FFFFFF; fi
-          echo "icon background: #$BG"
-          convert /tmp/logo.png -background "#$BG" -alpha remove -alpha off -resize 1024x1024 /tmp/icon.png
-          convert /tmp/logo.png -background "#$BG" -alpha remove -alpha off -resize 640x640 -gravity center -extent 1024x1024 /tmp/fg.png
-          convert -size 1024x1024 "xc:#$BG" /tmp/bg.png
-          convert /tmp/logo.png -resize 600x600 /tmp/splash.png
-          cp /tmp/icon.png assets/icon.png
-          cp /tmp/fg.png assets/android-icon-foreground.png
-          cp /tmp/bg.png assets/android-icon-background.png
-          cp /tmp/splash.png assets/splash-icon.png
-          node -e 'const fs=require("fs");const a=JSON.parse(fs.readFileSync("app.json"));delete a.expo.android.adaptiveIcon.monochromeImage;fs.writeFileSync("app.json",JSON.stringify(a,null,2))'
+          python3 -m pip install --quiet pillow
+          python3 scripts/make_icon.py /tmp/logo.png
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
       - name: Build release APK
