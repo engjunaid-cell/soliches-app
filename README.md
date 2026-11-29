@@ -29,11 +29,16 @@ Install > "Storefront API access token" copy karein > `src/config.ts` mein `STOR
 - Data safety form: app push token + device info collect karti hai; payment Shopify web checkout par hota hai.
 - Naye personal accounts ko production se pehle 12 testers ke saath 14 din closed testing karni parti hai.
 
-## 5) Push notifications bhejna
-`push-tools/PushTokens.gs` ko Google Sheet ke Apps Script mein lagayein (steps file ke upar likhe hain).
+## 5) Accounts, rewards aur notifications (backend)
+`backend/AppBackend.gs` ek Google Sheet ke Apps Script mein lagta hai (poore steps file ke upar likhe hain).
+Web-app URL `src/config.ts` ke `BACKEND_URL` mein jata hai. Is ke baad:
+- Customer app mein naam + mobile number se account banata hai (Users tab).
+- Staff "Rewards" tab mein row daal kar gift/coupon de sakta hai; "Delivered" tab mein order + phone aate hi default coupon khud ban jata hai.
+- Sheet ke "Soliches App" menu se sab ko sale/offer ki notification jati hai.
+Push ke liye Firebase (`google-services.json`) aur Expo project ID lazmi hain (section 3).
 
 ## 6) In-app order tracking (optional, recommended)
-`push-tools/TrackOrder.gs` Google Apps Script mein lagayein (steps file ke upar). Shopify custom app ko sirf `read_orders` scope dein,
+`backend/TrackOrder.gs` Google Apps Script mein lagayein (steps file ke upar). Shopify custom app ko sirf `read_orders` scope dein,
 Admin API token Script Properties mein rakhein (app ke andar kabhi nahi). Web-app URL `src/config.ts` ke `TRACK_URL` mein paste karein.
 Customer order number + phone ke aakhri 4 digits dalta hai, usay status, courier aur tracking link milta hai. `TRACK_URL` khali ho to Account tab WhatsApp par chala jata hai.
 

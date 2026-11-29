@@ -22,7 +22,7 @@ export function Footer() {
       <Text style={s.h}>{t("customer_care")}</Text>
       <View style={s.links}>
         {links.map(([title, path]) => (
-          <Pressable key={path} style={s.link} onPress={() => openPage(path, title)}>
+          <Pressable key={path} style={s.link} onPress={() => (path === PAGES.size ? router.push("/size-guide") : openPage(path, title))}>
             <Text style={s.linkText}>{title}</Text>
           </Pressable>
         ))}

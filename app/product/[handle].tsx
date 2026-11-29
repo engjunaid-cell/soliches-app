@@ -6,14 +6,25 @@ import { Alert, Dimensions, FlatList, Linking, Pressable, ScrollView, Share, Sty
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Product, Review, Variant, formatMoney, getProduct, getRecommendations, getReviews, img, ratingOf } from "../../src/api";
 import { useCart } from "../../src/cart";
-import { BRAND, PAGES, SHOP_DOMAIN, WHATSAPP_NUMBER } from "../../src/config";
-import { openPage } from "../../src/footer";
+import { BRAND, SHOP_DOMAIN, SIZE_CHART_URL, WHATSAPP_NUMBER } from "../../src/config";
 import { HtmlBlock } from "../../src/html";
 import { useT } from "../../src/i18n";
 import { useStore } from "../../src/store";
 import { Button, ErrorView, Loading, ProductRail, Stars } from "../../src/ui";
 
 const W = Dimensions.get("window").width;
+
+function SizeChart() {
+  const [ratio, setRatio] = useState(0.8);
+  return (
+    <Image
+      source={{ uri: SIZE_CHART_URL }}
+      style={{ width: "100%", aspectRatio: ratio, backgroundColor: BRAND.card }}
+      contentFit="contain"
+      onLoad={(e) => e.source?.height && setRatio(e.source.width / e.source.height)}
+    />
+  );
+}
 
 function Accordion({ title, open: initial = false, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(initial);
@@ -157,7 +168,7 @@ export default function ProductScreen() {
               <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                 <Text style={s.opt}>{o.name}: <Text style={{ fontWeight: "400" }}>{sel[o.name]}</Text></Text>
                 {/size/i.test(o.name) && (
-                  <Pressable hitSlop={8} onPress={() => openPage(PAGES.size, t("size_guide"))}>
+                  <Pressable hitSlop={8} onPress={() => router.push("/size-guide")}>
                     <Text style={s.link}>{t("size_guide")}</Text>
                   </Pressable>
                 )}
@@ -206,6 +217,9 @@ export default function ProductScreen() {
               {p.descriptionHtml ? <HtmlBlock html={p.descriptionHtml} /> : <Text style={{ lineHeight: 21, color: "#333" }}>{p.description}</Text>}
             </Accordion>
           )}
+          <Accordion title={t("size_guide")}>
+            <SizeChart />
+          </Accordion>
           <Accordion title={t("delivery_returns")}>
             {["pol_delivery", "pol_return", "cod"].map((k) => (
               <Text key={k} style={{ fontSize: 13.5, lineHeight: 22, color: "#333" }}>• {t(k)}</Text>

@@ -50,6 +50,7 @@ export type Cart = {
   checkoutUrl: string;
   totalQuantity: number;
   cost: { subtotalAmount: Money; totalAmount: Money };
+  discountCodes: { code: string; applicable: boolean }[];
   lines: { nodes: CartLine[] };
 };
 
@@ -130,6 +131,7 @@ export async function getProduct(handle: string): Promise<Product | null> {
 
 const CART = `
   id checkoutUrl totalQuantity
+  discountCodes { code applicable }
   cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } }
   lines(first:100){ nodes{ id quantity cost{ totalAmount{ amount currencyCode } }
     merchandise{ ... on ProductVariant { id title image{ url altText } price{ amount currencyCode }
@@ -174,6 +176,14 @@ export async function removeLine(cartId: string, lineId: string) {
     { id: cartId, l: [lineId] }
   );
   return unwrap(d, "cartLinesRemove")!;
+}
+
+export async function setDiscountCodes(cartId: string, codes: string[]) {
+  const d = await gql<CartResp<"cartDiscountCodesUpdate">>(
+    `mutation($id:ID!,$c:[String!]){ cartDiscountCodesUpdate(cartId:$id,discountCodes:$c){ cart{ ${CART} } userErrors{ message } } }`,
+    { id: cartId, c: codes }
+  );
+  return unwrap(d, "cartDiscountCodesUpdate")!;
 }
 
 export function formatMoney(m?: Money | null) {

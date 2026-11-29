@@ -13,10 +13,11 @@ export const JUDGEME_SHOP = "0b88dd-72.myshopify.com";
 // Customer support WhatsApp (country code ke saath, + aur spaces ke baghair)
 export const WHATSAPP_NUMBER = "923400458455";
 
-// Optional: Google Apps Script web-app URL jo push tokens sheet mein save kare (README dekhein)
-export const PUSH_REGISTER_URL = "";
+// App ka backend: Google Apps Script web-app URL (backend/AppBackend.gs).
+// Is se accounts, rewards aur notifications chalte hain. Khali ho to yeh features band rehte hain.
+export const BACKEND_URL = "";
 
-// Optional: in-app order tracking ka Apps Script web-app URL (push-tools/TrackOrder.gs)
+// Optional: in-app order tracking ka Apps Script web-app URL (backend/TrackOrder.gs)
 export const TRACK_URL = "";
 
 export const BRAND = {
@@ -58,3 +59,6 @@ export const PAGES = {
   privacy: "/policies/privacy-policy",
   terms: "/policies/terms-of-service",
 };
+
+// Website ke product page wala size guide
+export const SIZE_CHART_URL = "https://cdn.shopify.com/s/files/1/0649/3723/0486/files/Size-chart-Soliches.webp?v=1788607126";

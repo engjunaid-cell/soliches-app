@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import * as api from "./api";
 
 const KEY = "soliches_cart_id";
+const CODE_KEY = "soliches_pending_code";
 
 type Ctx = {
   cart: api.Cart | null;
@@ -12,6 +13,9 @@ type Ctx = {
   setQty: (lineId: string, qty: number) => Promise<void>;
   remove: (lineId: string) => Promise<void>;
   refresh: () => Promise<void>;
+  applyCode: (code: string) => Promise<boolean>;
+  removeCode: () => Promise<void>;
+  clear: () => Promise<void>;
 };
 
 const CartContext = createContext<Ctx>(null as unknown as Ctx);
@@ -52,13 +56,40 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const add = (variantId: string, qty = 1) =>
-    run(() => (cart ? api.addToCart(cart.id, variantId, qty) : api.createCart(variantId, qty)));
+    run(async () => {
+      if (cart) return api.addToCart(cart.id, variantId, qty);
+      let c = await api.createCart(variantId, qty);
+      // account se chuna hua coupon naye cart par laga dein
+      const pending = await AsyncStorage.getItem(CODE_KEY);
+      if (pending) {
+        try {
+          c = await api.setDiscountCodes(c.id, [pending]);
+        } catch {}
+        await AsyncStorage.removeItem(CODE_KEY);
+      }
+      return c;
+    });
+
+  /** Coupon cart par lagata hai; cart na ho to agle cart ke liye yaad rakhta hai. true = abhi lag gaya. */
+  const applyCode = async (code: string) => {
+    if (!cart || !cart.lines.nodes.length) {
+      await AsyncStorage.setItem(CODE_KEY, code);
+      return false;
+    }
+    await run(() => api.setDiscountCodes(cart.id, [code]));
+    return true;
+  };
+  const removeCode = () => run(() => api.setDiscountCodes(cart!.id, []));
+  const clear = async () => {
+    await AsyncStorage.removeItem(KEY);
+    setCart(null);
+  };
   const setQty = (lineId: string, qty: number) =>
     run(() => (qty <= 0 ? api.removeLine(cart!.id, lineId) : api.updateLine(cart!.id, lineId, qty)));
   const remove = (lineId: string) => run(() => api.removeLine(cart!.id, lineId));
 
   return (
-    <CartContext.Provider value={{ cart, count: cart?.totalQuantity ?? 0, busy, add, setQty, remove, refresh }}>
+    <CartContext.Provider value={{ cart, count: cart?.totalQuantity ?? 0, busy, add, setQty, remove, refresh, applyCode, removeCode, clear }}>
       {children}
     </CartContext.Provider>
   );

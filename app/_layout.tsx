@@ -6,8 +6,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { BRAND } from "../src/config";
 import { CartProvider } from "../src/cart";
 import { LangProvider, useT } from "../src/i18n";
-import { registerForPush } from "../src/push";
 import { StoreProvider } from "../src/store";
+import { AccountProvider } from "../src/account";
+import { ShopifyCheckoutSheetProvider } from "@shopify/checkout-sheet-kit";
 
 export default function RootLayout() {
   return (
@@ -20,11 +21,11 @@ export default function RootLayout() {
 function Shell() {
   const t = useT();
   useEffect(() => {
-    registerForPush();
     // Notification tap par data.handle ho to seedha product khulega, data.collection ho to collection
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
       const d: any = r.notification.request.content.data ?? {};
-      if (d.handle) router.push(`/product/${d.handle}`);
+      if (d.screen === "rewards") router.push("/rewards");
+      else if (d.handle) router.push(`/product/${d.handle}`);
       else if (d.collection) router.push(`/collection/${d.collection}`);
     });
     return () => sub.remove();
@@ -32,7 +33,9 @@ function Shell() {
 
   return (
     <SafeAreaProvider>
+      <ShopifyCheckoutSheetProvider>
       <StoreProvider>
+      <AccountProvider>
       <CartProvider>
         <StatusBar style="dark" />
         <Stack
@@ -52,9 +55,13 @@ function Shell() {
           <Stack.Screen name="track" options={{ title: t("trk_title") }} />
           <Stack.Screen name="search" options={{ title: t("tab_search") }} />
           <Stack.Screen name="web" options={{ title: "" }} />
+          <Stack.Screen name="size-guide" options={{ title: t("size_guide") }} />
+          <Stack.Screen name="rewards" options={{ title: t("rw_title") }} />
         </Stack>
       </CartProvider>
+      </AccountProvider>
       </StoreProvider>
+      </ShopifyCheckoutSheetProvider>
     </SafeAreaProvider>
   );
 }
