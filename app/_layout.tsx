@@ -7,6 +7,7 @@ import { BRAND } from "../src/config";
 import { CartProvider } from "../src/cart";
 import { LangProvider, useT } from "../src/i18n";
 import { registerForPush } from "../src/push";
+import { StoreProvider } from "../src/store";
 
 export default function RootLayout() {
   return (
@@ -31,6 +32,7 @@ function Shell() {
 
   return (
     <SafeAreaProvider>
+      <StoreProvider>
       <CartProvider>
         <StatusBar style="dark" />
         <Stack
@@ -38,6 +40,9 @@ function Shell() {
             headerTintColor: BRAND.primary,
             headerStyle: { backgroundColor: BRAND.bg },
             headerShadowVisible: false,
+            headerTitleAlign: "center",
+            headerTitleStyle: { fontSize: 15, fontWeight: "700" },
+            headerBackButtonDisplayMode: "minimal",
             contentStyle: { backgroundColor: BRAND.bg },
           }}
         >
@@ -45,8 +50,10 @@ function Shell() {
           <Stack.Screen name="product/[handle]" options={{ title: "" }} />
           <Stack.Screen name="collection/[handle]" options={{ title: "" }} />
           <Stack.Screen name="track" options={{ title: t("trk_title") }} />
+          <Stack.Screen name="search" options={{ title: t("tab_search") }} />
         </Stack>
       </CartProvider>
+      </StoreProvider>
     </SafeAreaProvider>
   );
 }

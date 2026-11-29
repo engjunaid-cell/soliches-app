@@ -1,4 +1,4 @@
-import { API_VERSION, SHOP_DOMAIN, STOREFRONT_TOKEN } from "./config";
+import { API_VERSION, JUDGEME_SHOP, SHOP_DOMAIN, STOREFRONT_TOKEN } from "./config";
 
 export type Money = { amount: string; currencyCode: string };
 export type Img = { url: string; altText?: string | null };
@@ -24,7 +24,14 @@ export type Product = {
   variants?: { nodes: Variant[] };
   priceRange: { minVariantPrice: Money };
   compareAtPriceRange: { minVariantPrice: Money };
+  descriptionHtml?: string;
+  rating?: { value: string } | null;
+  ratingCount?: { value: string } | null;
 };
+export type Brand = { name: string; logo?: string | null; slogan?: string | null };
+export type MenuGroup = { title: string; handle: string; children: { title: string; handle: string }[] };
+export type CollectionInfo = { handle: string; title: string; image: string | null };
+export type Review = { author: string; score: number; title: string; body: string; date: string };
 export type Collection = { id: string; handle: string; title: string; image?: Img | null };
 export type CartLine = {
   id: string;
@@ -66,6 +73,8 @@ const PRODUCT_CARD = `
   featuredImage { url altText }
   priceRange { minVariantPrice { amount currencyCode } }
   compareAtPriceRange { minVariantPrice { amount currencyCode } }
+  rating: metafield(namespace:"reviews", key:"rating") { value }
+  ratingCount: metafield(namespace:"reviews", key:"rating_count") { value }
 `;
 
 export async function getCollections(): Promise<Collection[]> {
@@ -107,7 +116,7 @@ export async function getCollectionProducts(handle: string, after?: string | nul
 export async function getProduct(handle: string): Promise<Product | null> {
   const d = await gql<{ product: Product | null }>(
     `query($h:String!){ product(handle:$h){
-      ${PRODUCT_CARD} description vendor
+      ${PRODUCT_CARD} description descriptionHtml vendor
       images(first:12){ nodes{ url altText } }
       options{ name values }
       variants(first:100){ nodes{ id title availableForSale
@@ -172,4 +181,120 @@ export function formatMoney(m?: Money | null) {
   const n = Math.round(parseFloat(m.amount));
   const cur = m.currencyCode === "PKR" ? "Rs" : m.currencyCode;
   return `${cur} ${n.toLocaleString("en-US")}`;
+}
+
+
+/** Shopify CDN image ko chhota kar ke mangwata hai (data aur speed ke liye). */
+export function img(url?: string | null, width = 600) {
+  if (!url) return undefined;
+  return url + (url.includes("?") ? "&" : "?") + "width=" + width;
+}
+
+export function ratingOf(p: Product): { value: number; count: number } | null {
+  try {
+    const count = parseInt(p.ratingCount?.value ?? "0", 10);
+    if (!p.rating?.value || !count) return null;
+    return { value: parseFloat(JSON.parse(p.rating.value).value), count };
+  } catch {
+    return null;
+  }
+}
+
+export async function getBrand(): Promise<Brand | null> {
+  try {
+    const d = await gql<{ shop: { name: string; brand: { slogan: string | null; logo: { image: { url: string } | null } | null } | null } }>(
+      `{ shop { name brand { slogan logo { image { url } } } } }`
+    );
+    return { name: d.shop.name, slogan: d.shop.brand?.slogan, logo: d.shop.brand?.logo?.image?.url ?? null };
+  } catch {
+    return null;
+  }
+}
+
+const handleOf = (url?: string | null) => {
+  const m = /\/collections\/([^/?#]+)/.exec(url ?? "");
+  return m ? m[1] : null;
+};
+
+/** Website ka main menu (Winter Wear, Summer Wear, Sale...) app ki categories banata hai. */
+export async function getMenu(): Promise<MenuGroup[]> {
+  try {
+    const d = await gql<{ menu: { items: { title: string; url: string | null; items: { title: string; url: string | null }[] }[] } | null }>(
+      `{ menu(handle:"main-menu") { items { title url items { title url } } } }`
+    );
+    const out: MenuGroup[] = [];
+    for (const it of d.menu?.items ?? []) {
+      const h = handleOf(it.url);
+      if (!h) continue;
+      const children = it.items
+        .map((c) => ({ title: c.title, handle: handleOf(c.url) }))
+        .filter((c): c is { title: string; handle: string } => !!c.handle);
+      out.push({ title: it.title, handle: h, children });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/** Kai collections ki tasveer ek hi request mein (collection image na ho to pehle product ki). */
+export async function getCollectionInfos(handles: string[]): Promise<Record<string, CollectionInfo>> {
+  const uniq = Array.from(new Set(handles)).slice(0, 40);
+  if (!uniq.length) return {};
+  const q = uniq
+    .map((h, i) => `c${i}: collection(handle:${JSON.stringify(h)}) { handle title image { url } products(first:1) { nodes { featuredImage { url } } } }`)
+    .join("\n");
+  try {
+    const d = await gql<Record<string, { handle: string; title: string; image: { url: string } | null; products: { nodes: { featuredImage: { url: string } | null }[] } } | null>>(`{ ${q} }`);
+    const out: Record<string, CollectionInfo> = {};
+    for (const v of Object.values(d)) {
+      if (v) out[v.handle] = { handle: v.handle, title: v.title, image: v.image?.url ?? v.products.nodes[0]?.featuredImage?.url ?? null };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export async function getRecommendations(productId: string): Promise<Product[]> {
+  try {
+    const d = await gql<{ productRecommendations: Product[] | null }>(
+      `query($id:ID!){ productRecommendations(productId:$id){ ${PRODUCT_CARD} } }`,
+      { id: productId }
+    );
+    return (d.productRecommendations ?? []).slice(0, 8);
+  } catch {
+    return [];
+  }
+}
+
+const strip = (s: string) =>
+  s.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").trim();
+
+/** Judge.me ke public widget se reviews. Na milein to khali list (section chhup jata hai). */
+export async function getReviews(productGid: string): Promise<Review[]> {
+  try {
+    const id = productGid.split("/").pop();
+    const url = `https://api.judge.me/reviews/reviews_for_widget?url=${JUDGEME_SHOP}&shop_domain=${JUDGEME_SHOP}&platform=shopify&page=1&per_page=8&product_id=${id}`;
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const text = await res.text();
+    let html = text;
+    try {
+      html = JSON.parse(text).html ?? text;
+    } catch {}
+    const parts = html.split(/class=['"]jdgm-rev\s/).slice(1);
+    const pick = (chunk: string, re: RegExp) => strip(re.exec(chunk)?.[1] ?? "");
+    return parts
+      .map((c) => ({
+        author: pick(c, /jdgm-rev__author['"][^>]*>([^<]*)</),
+        score: parseInt(/data-score=['"](\d)/.exec(c)?.[1] ?? "0", 10),
+        title: pick(c, /jdgm-rev__title['"][^>]*>([^<]*)</),
+        body: pick(c, /jdgm-rev__body['"][^>]*>([\s\S]*?)<\/div>/),
+        date: (/datetime=['"]([^'"]+)/.exec(c)?.[1] ?? "").slice(0, 10),
+      }))
+      .filter((r) => r.score > 0 && (r.body || r.title));
+  } catch {
+    return [];
+  }
 }

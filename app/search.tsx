@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
 import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
-import { Product, getProducts } from "../../src/api";
-import { BRAND } from "../../src/config";
-import { useT } from "../../src/i18n";
-import { Loading, ProductCard } from "../../src/ui";
+import { Product, getProducts } from "../src/api";
+import { BRAND } from "../src/config";
+import { useT } from "../src/i18n";
+import { Loading, ProductCard } from "../src/ui";
 
 export default function Search() {
   const t = useT();

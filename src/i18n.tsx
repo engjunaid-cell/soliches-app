@@ -28,6 +28,11 @@ const dict: Record<Lang, Record<string, string>> = {
     trk_go: "Track", trk_status: "Status", trk_courier: "Courier", trk_number: "Tracking number", trk_open: "Open courier tracking",
     trk_notfound: "No order found. Please check the order number and phone digits.", trk_unfulfilled: "Your order is being prepared. Tracking will appear after dispatch.",
     trk_unavailable: "Tracking is not set up yet.",
+    tab_wishlist: "Wishlist", tab_categories: "Categories", shop_now: "SHOP NOW", view_all: "View all", you_may_like: "You may also like",
+    recently_viewed: "Recently viewed", reviews: "Customer reviews", based_on: "Based on", reviews_word: "reviews", product_details: "Product details",
+    delivery_returns: "Delivery & returns", size_guide: "Size guide", you_save: "You save", wishlist_empty: "Your wishlist is empty",
+    wishlist_hint: "Tap the heart on any product to save it here.", shop_all: "Shop all", cod: "Cash on delivery available",
+    verified: "Verified buyer", items: "items", trending: "Trending now", shop_by_cat: "Shop by category",
   },
   ur: {
     tab_home: "ہوم", tab_shop: "شاپ", tab_search: "تلاش", tab_cart: "کارٹ", tab_account: "اکاؤنٹ",
@@ -53,6 +58,11 @@ const dict: Record<Lang, Record<string, string>> = {
     trk_go: "ٹریک کریں", trk_status: "اسٹیٹس", trk_courier: "کوریئر", trk_number: "ٹریکنگ نمبر", trk_open: "کوریئر ٹریکنگ کھولیں",
     trk_notfound: "آرڈر نہیں ملا۔ آرڈر نمبر اور فون کے ہندسے چیک کریں۔", trk_unfulfilled: "آپ کا آرڈر تیار ہو رہا ہے۔ ڈسپیچ کے بعد ٹریکنگ نظر آئے گی۔",
     trk_unavailable: "ٹریکنگ ابھی سیٹ اَپ نہیں ہوئی۔",
+    tab_wishlist: "پسندیدہ", tab_categories: "کیٹیگریز", shop_now: "ابھی خریدیں", view_all: "سب دیکھیں", you_may_like: "آپ کو یہ بھی پسند آئے گا",
+    recently_viewed: "حال ہی میں دیکھا", reviews: "کسٹمر ریویوز", based_on: "کل", reviews_word: "ریویوز", product_details: "پروڈکٹ کی تفصیل",
+    delivery_returns: "ڈیلیوری اور ریٹرن", size_guide: "سائز گائیڈ", you_save: "آپ کی بچت", wishlist_empty: "آپ کی پسندیدہ لسٹ خالی ہے",
+    wishlist_hint: "کسی بھی پروڈکٹ پر دل دبا کر یہاں محفوظ کریں۔", shop_all: "سب دیکھیں", cod: "کیش آن ڈیلیوری دستیاب",
+    verified: "تصدیق شدہ خریدار", items: "آئٹمز", trending: "ٹرینڈنگ", shop_by_cat: "کیٹیگری سے خریدیں",
   },
 };
 

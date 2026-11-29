@@ -59,7 +59,7 @@ export default function Account() {
           <Ionicons name="chevron-forward" size={18} color="#AAA" />
         </Pressable>
       ))}
-      <Text style={{ textAlign: "center", color: BRAND.muted, fontSize: 12, marginTop: 10 }}>Soliches • v1.0.0</Text>
+      <Text style={{ textAlign: "center", color: BRAND.muted, fontSize: 12, marginTop: 10 }}>Soliches • v1.1.0</Text>
     </ScrollView>
   );
 }
