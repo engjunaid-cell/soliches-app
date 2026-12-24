@@ -1,0 +1,2 @@
+<resources><string name="app_name">Quran Stars</string>
+<style name="App" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:statusBarColor">#0B3B3C</item><item name="android:windowBackground">@android:color/white</item></style></resources>

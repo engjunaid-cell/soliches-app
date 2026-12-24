@@ -1,0 +1,29 @@
+name: Build Quran Stars APK
+on:
+  push:
+    branches: [quran-stars-app]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build APK
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Publish APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk quran-stars.apk
+          gh release delete quran-stars-apk --yes --cleanup-tag || true
+          gh release create quran-stars-apk quran-stars.apk --target quran-stars-app --title "Quran Stars APK" --notes "Build ${{ github.run_number }}" --prerelease
