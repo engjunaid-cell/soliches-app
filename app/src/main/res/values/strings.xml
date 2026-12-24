@@ -1,0 +1,2 @@
+<resources><string name="app_name">Word Train</string>
+<style name="App" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:statusBarColor">#A4527A</item><item name="android:windowBackground">@android:color/white</item></style></resources>

@@ -1,0 +1,29 @@
+name: Build Word Train APK
+on:
+  push:
+    branches: [word-train-app]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build APK
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Publish APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk word-train.apk
+          gh release delete word-train-apk --yes --cleanup-tag || true
+          gh release create word-train-apk word-train.apk --target word-train-app --title "Word Train APK" --notes "Build ${{ github.run_number }}" --prerelease
