@@ -1,0 +1,29 @@
+name: Build Kite Maths APK
+on:
+  push:
+    branches: [kite-maths-app]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build APK
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Publish APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk kite-maths.apk
+          gh release delete kite-maths-apk --yes --cleanup-tag || true
+          gh release create kite-maths-apk kite-maths.apk --target kite-maths-app --title "Kite Maths APK" --notes "Build ${{ github.run_number }}" --prerelease
